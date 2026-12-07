@@ -70,8 +70,15 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final stores = await widget.getStores();
       if (!mounted) return;
+      final fetchError = widget.getStores.lastFetchError;
+      if (fetchError != null) {
+        debugPrint('Gagal memuat daftar toko dari Backend: $fetchError');
+      }
       setState(() {
         _stores = stores;
+        _loadError = fetchError == null
+            ? null
+            : 'Gagal memuat daftar toko dari server ($fetchError).';
         _isLoading = false;
       });
     } catch (error) {
@@ -79,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
       debugPrint('Gagal memuat daftar toko dari Backend: $error');
       setState(() {
         _stores = widget.getLocalStores();
-        _loadError = 'Gagal memuat daftar toko dari server.';
+        _loadError = 'Gagal memuat daftar toko dari server ($error).';
         _isLoading = false;
       });
     }

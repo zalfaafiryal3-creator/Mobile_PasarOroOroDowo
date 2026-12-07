@@ -6,10 +6,19 @@ class ApiConfig {
   static String get baseUrl {
     final configured = _configuredBaseUrl.trim();
     if (configured.isNotEmpty) {
-      return configured.replaceFirst(RegExp(r'/$'), '');
+      return configured.replaceAll(RegExp(r'/+$'), '');
     }
 
     return defaultProductionUrl;
+  }
+
+  static Uri uri(String path, [Map<String, String>? queryParameters]) {
+    final normalizedPath = path.startsWith('/') ? path : '/$path';
+    final parsed = Uri.parse('$baseUrl$normalizedPath');
+    if (queryParameters == null || queryParameters.isEmpty) {
+      return parsed;
+    }
+    return parsed.replace(queryParameters: queryParameters);
   }
 
   static const Map<String, String> getHeaders = {

@@ -46,25 +46,28 @@ class StoreApi {
       status == 'buka' || status == 'tutup';
 
   static Future<List<StoreData>> fetchStores({http.Client? client}) async {
+    final uri = ApiConfig.uri('/api/stores');
     final http.Response response;
     try {
       response = await _resolveClient(client)
-          .get(
-            Uri.parse('${ApiConfig.baseUrl}/api/stores'),
-            headers: ApiConfig.jsonHeaders,
-          )
+          .get(uri, headers: ApiConfig.jsonHeaders)
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const StoreApiException(
-        'Permintaan daftar toko ke server melebihi batas waktu.',
+      debugPrint('[StoreApi] Timeout GET $uri');
+      throw StoreApiException(
+        'Permintaan daftar toko ke $uri melebihi batas waktu.',
       );
     } on http.ClientException catch (error) {
+      debugPrint('[StoreApi] ClientException GET $uri: $error');
       throw StoreApiException(
-        'Tidak dapat terhubung ke server daftar toko: ${error.message}',
+        'Tidak dapat terhubung ke $uri: ${error.message}',
       );
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint(
+        '[StoreApi] HTTP ${response.statusCode} GET $uri: ${response.body}',
+      );
       throw _readApiError(response);
     }
 
@@ -90,27 +93,28 @@ class StoreApi {
     http.Client? client,
   }) async {
     final querySlug = backendSlug(slug);
+    final uri = ApiConfig.uri('/api/stores/${Uri.encodeComponent(querySlug)}');
     final http.Response response;
     try {
       response = await _resolveClient(client)
-          .get(
-            Uri.parse(
-              '${ApiConfig.baseUrl}/api/stores/${Uri.encodeComponent(querySlug)}',
-            ),
-            headers: ApiConfig.jsonHeaders,
-          )
+          .get(uri, headers: ApiConfig.jsonHeaders)
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const StoreApiException(
-        'Permintaan detail toko ke server melebihi batas waktu.',
+      debugPrint('[StoreApi] Timeout GET $uri');
+      throw StoreApiException(
+        'Permintaan detail toko ke $uri melebihi batas waktu.',
       );
     } on http.ClientException catch (error) {
+      debugPrint('[StoreApi] ClientException GET $uri: $error');
       throw StoreApiException(
-        'Tidak dapat terhubung ke server detail toko: ${error.message}',
+        'Tidak dapat terhubung ke $uri: ${error.message}',
       );
     }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint(
+        '[StoreApi] HTTP ${response.statusCode} GET $uri: ${response.body}',
+      );
       throw _readApiError(response);
     }
 

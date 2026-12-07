@@ -13,15 +13,14 @@ flutter analyze
 flutter test
 ```
 
-Android emulator memakai `10.0.2.2:4000` secara default; platform lain memakai
-`localhost:4000`. Untuk perangkat fisik, berikan alamat komputer Backend saat
-menjalankan aplikasi:
+Secara default aplikasi mobile terhubung ke backend production di `https://front-end-admin-pasar-gamma.vercel.app`.
+Untuk mengarahkan ke server lain saat menjalankan aplikasi, gunakan:
 
 ```sh
-flutter run --dart-define=API_BASE_URL=http://ALAMAT-LAN-KOMPUTER:4000
+flutter run --dart-define=API_BASE_URL=https://front-end-admin-pasar-gamma.vercel.app
 ```
 
-Ganti `ALAMAT-LAN-KOMPUTER` dengan alamat yang dapat dijangkau perangkat.
+Ganti nilai `API_BASE_URL` bila ingin memakai URL backend lain.
 Konfigurasi hanya berlaku saat aplikasi dijalankan dan tidak disimpan di kode.
 
 ## Screens

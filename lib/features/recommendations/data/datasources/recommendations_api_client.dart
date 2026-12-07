@@ -31,21 +31,27 @@ class RecommendationsApi {
   static Future<List<RecommendedStore>> fetchStores({
     http.Client? client,
   }) async {
+    final uri = ApiConfig.uri('/api/recommendations/stores');
     final http.Response response;
     try {
       response = await _resolveClient(client)
-          .get(
-            Uri.parse('${ApiConfig.baseUrl}/api/recommendations/stores'),
-            headers: ApiConfig.jsonHeaders,
-          )
+          .get(uri, headers: ApiConfig.jsonHeaders)
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const RecommendationsApiException(
-        'Permintaan toko rekomendasi melebihi batas waktu.',
+      debugPrint('[RecommendationsApi] Timeout GET $uri');
+      throw RecommendationsApiException(
+        'Permintaan toko rekomendasi ke $uri melebihi batas waktu.',
       );
     } on http.ClientException catch (error) {
+      debugPrint('[RecommendationsApi] ClientException GET $uri: $error');
       throw RecommendationsApiException(
-        'Gagal terhubung ke server rekomendasi toko: ${error.message}',
+        'Gagal terhubung ke $uri: ${error.message}',
+      );
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint(
+        '[RecommendationsApi] HTTP ${response.statusCode} GET $uri: ${response.body}',
       );
     }
 
@@ -72,9 +78,10 @@ class RecommendationsApi {
     String sort = 'best_selling',
     http.Client? client,
   }) async {
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/api/recommendations/featured-products',
-    ).replace(queryParameters: {'sort': sort});
+    final uri = ApiConfig.uri(
+      '/api/recommendations/featured-products',
+      {'sort': sort},
+    );
 
     final http.Response response;
     try {
@@ -82,12 +89,20 @@ class RecommendationsApi {
           .get(uri, headers: ApiConfig.jsonHeaders)
           .timeout(const Duration(seconds: 15));
     } on TimeoutException {
-      throw const RecommendationsApiException(
-        'Permintaan produk pilihan melebihi batas waktu.',
+      debugPrint('[RecommendationsApi] Timeout GET $uri');
+      throw RecommendationsApiException(
+        'Permintaan produk pilihan ke $uri melebihi batas waktu.',
       );
     } on http.ClientException catch (error) {
+      debugPrint('[RecommendationsApi] ClientException GET $uri: $error');
       throw RecommendationsApiException(
-        'Gagal terhubung ke server produk pilihan: ${error.message}',
+        'Gagal terhubung ke $uri: ${error.message}',
+      );
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint(
+        '[RecommendationsApi] HTTP ${response.statusCode} GET $uri: ${response.body}',
       );
     }
 
