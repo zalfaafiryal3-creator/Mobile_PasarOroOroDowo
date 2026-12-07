@@ -15,7 +15,10 @@ class PromoRemoteDataSource {
     final shouldCloseClient = client == null;
     try {
       final response = await requestClient
-          .get(Uri.parse('${ApiConfig.baseUrl}/api/promotions'))
+          .get(
+            Uri.parse('${ApiConfig.baseUrl}/api/promotions'),
+            headers: ApiConfig.jsonHeaders,
+          )
           .timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) {
         throw PromoApiException(

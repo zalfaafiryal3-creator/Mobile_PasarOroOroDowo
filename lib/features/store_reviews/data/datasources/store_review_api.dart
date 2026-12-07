@@ -12,7 +12,9 @@ class StoreReviewApi {
 
   static Future<http.Response> _get(Uri uri, {http.Client? client}) {
     final requestClient = clientForTesting ?? client;
-    return requestClient == null ? http.get(uri) : requestClient.get(uri);
+    return requestClient == null
+        ? http.get(uri, headers: ApiConfig.jsonHeaders)
+        : requestClient.get(uri, headers: ApiConfig.jsonHeaders);
   }
 
   static Future<http.Response> _post(
@@ -125,7 +127,7 @@ class StoreReviewApi {
   }) async {
     final response = await _post(
       storeId == null ? _uri() : _storeUri(storeId),
-      headers: const {'Content-Type': 'application/json'},
+      headers: ApiConfig.jsonHeaders,
       client: client,
       body: jsonEncode({
         'name': name,

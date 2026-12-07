@@ -54,15 +54,23 @@ class StoreModel extends Store {
     final categoryIdRaw = json['categoryId'];
     final categoryId =
         categoryIdRaw is num ? categoryIdRaw.toInt() : null;
+    final rawCategory = _string(json['category']).trim();
+    final category =
+        rawCategory.isNotEmpty ? rawCategory : (matchingLocalStore?.category ?? 'Umum');
+    final rawRating = _number(json['rating']);
+    final ratingText = rawRating > 0
+        ? (rawRating == rawRating.roundToDouble()
+            ? rawRating.toInt().toString()
+            : rawRating.toStringAsFixed(1))
+        : '';
+
     return StoreModel(
       id: slug,
       name: _requiredString(json, 'name'),
-      category: _requiredString(json, 'category'),
-      displayCategory: _requiredString(json, 'category'),
+      category: category,
+      displayCategory: category,
       badge: matchingLocalStore?.badge ?? '',
-      rating: _number(json['rating']) > 0
-          ? _number(json['rating']).toString()
-          : '',
+      rating: ratingText,
       products: '$productCount Produk',
       image: image,
       categoryId: categoryId ?? matchingLocalStore?.categoryId,

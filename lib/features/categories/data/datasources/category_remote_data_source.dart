@@ -21,8 +21,11 @@ class CategoryRemoteDataSource {
     final shouldCloseClient = client == null;
     try {
       final response = await requestClient
-          .get(Uri.parse('${ApiConfig.baseUrl}/api/categories'))
-          .timeout(const Duration(seconds: 10));
+          .get(
+            Uri.parse('${ApiConfig.baseUrl}/api/categories'),
+            headers: ApiConfig.jsonHeaders,
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (response.statusCode != 200) {
         throw CategoryApiException(

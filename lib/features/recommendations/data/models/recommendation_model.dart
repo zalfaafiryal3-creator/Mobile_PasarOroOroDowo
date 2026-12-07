@@ -20,15 +20,26 @@ class RecommendedStoreModel extends RecommendedStore {
     if (id is! int) {
       throw const FormatException('ID toko rekomendasi tidak sesuai.');
     }
+    final rawLocation = _string(json['location']).trim();
+    final rawZone = _string(json['zone']).trim();
+    final location = rawLocation.isNotEmpty
+        ? rawLocation
+        : (rawZone.isNotEmpty ? rawZone : 'Pasar Oro-Oro Dowo');
+    final rawCategory = _string(json['category']).trim();
+    final category = rawCategory.isNotEmpty ? rawCategory : 'Pasar';
+
     return RecommendedStoreModel(
       id: id,
       slug: _requiredString(json, 'slug'),
       name: _requiredString(json, 'name'),
-      category: _requiredString(json, 'category'),
-      location: _requiredString(json, 'location'),
+      category: category,
+      location: location,
       status: _requiredString(json, 'status'),
       rating: _number(json['rating']),
-      photoUrl: _imageUrl(json['photoUrl'], baseUrl),
+      photoUrl: _imageUrl(
+        json['photoUrl'] ?? json['bannerUrl'] ?? json['logoUrl'],
+        baseUrl,
+      ),
     );
   }
 }

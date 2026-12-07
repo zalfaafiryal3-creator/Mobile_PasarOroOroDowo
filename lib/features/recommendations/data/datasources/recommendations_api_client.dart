@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -30,9 +31,24 @@ class RecommendationsApi {
   static Future<List<RecommendedStore>> fetchStores({
     http.Client? client,
   }) async {
-    final response = await _resolveClient(client)
-        .get(Uri.parse('${ApiConfig.baseUrl}/api/recommendations/stores'))
-        .timeout(const Duration(seconds: 12));
+    final http.Response response;
+    try {
+      response = await _resolveClient(client)
+          .get(
+            Uri.parse('${ApiConfig.baseUrl}/api/recommendations/stores'),
+            headers: ApiConfig.jsonHeaders,
+          )
+          .timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const RecommendationsApiException(
+        'Permintaan toko rekomendasi melebihi batas waktu.',
+      );
+    } on http.ClientException catch (error) {
+      throw RecommendationsApiException(
+        'Gagal terhubung ke server rekomendasi toko: ${error.message}',
+      );
+    }
+
     final data = _successData(response);
     if (data is! List) {
       throw const FormatException(
@@ -59,9 +75,22 @@ class RecommendationsApi {
     final uri = Uri.parse(
       '${ApiConfig.baseUrl}/api/recommendations/featured-products',
     ).replace(queryParameters: {'sort': sort});
-    final response = await _resolveClient(client)
-        .get(uri)
-        .timeout(const Duration(seconds: 12));
+
+    final http.Response response;
+    try {
+      response = await _resolveClient(client)
+          .get(uri, headers: ApiConfig.jsonHeaders)
+          .timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const RecommendationsApiException(
+        'Permintaan produk pilihan melebihi batas waktu.',
+      );
+    } on http.ClientException catch (error) {
+      throw RecommendationsApiException(
+        'Gagal terhubung ke server produk pilihan: ${error.message}',
+      );
+    }
+
     final data = _successData(response);
     if (data is! Map<String, dynamic> || data['products'] is! List) {
       throw const FormatException(

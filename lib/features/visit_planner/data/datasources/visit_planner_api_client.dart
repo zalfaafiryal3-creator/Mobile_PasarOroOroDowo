@@ -43,7 +43,7 @@ class VisitPlannerApi {
       final response = await _resolveClient(client)
           .post(
             url,
-            headers: {'Content-Type': 'application/json'},
+            headers: ApiConfig.jsonHeaders,
             body: payload,
           )
           .timeout(const Duration(seconds: 15));

@@ -2042,7 +2042,7 @@ class _LegacyWriteStoreReviewScreenState
           if (mounted) {
             setState(() {
               _error =
-                  'Gagal mengambil data ulasan toko dari API :4000: $error';
+                  'Gagal mengambil data ulasan toko dari server: $error';
               _reviewCount = 0;
             });
           }

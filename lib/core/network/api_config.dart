@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart';
-
 class ApiConfig {
   static const _configuredBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String defaultProductionUrl =
+      'https://front-end-admin-pasar-gamma.vercel.app';
 
   static String get baseUrl {
     final configured = _configuredBaseUrl.trim();
@@ -9,9 +9,15 @@ class ApiConfig {
       return configured.replaceFirst(RegExp(r'/$'), '');
     }
 
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:4000';
-    }
-    return 'http://localhost:4000';
+    return defaultProductionUrl;
   }
+
+  static const Map<String, String> getHeaders = {
+    'Accept': 'application/json',
+  };
+
+  static const Map<String, String> jsonHeaders = {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+  };
 }

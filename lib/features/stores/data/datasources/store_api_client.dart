@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -30,6 +31,7 @@ class StoreApi {
 
   static String backendSlug(String slug) =>
       slug == 'fresh-green' ? 'fresgreen-organic' : slug;
+
   static bool hasValidImage(StoreData store) {
     final image = store.image.trim();
     if (image.isEmpty) return false;
@@ -44,20 +46,38 @@ class StoreApi {
       status == 'buka' || status == 'tutup';
 
   static Future<List<StoreData>> fetchStores({http.Client? client}) async {
-    final response = await _resolveClient(client)
-        .get(Uri.parse('${ApiConfig.baseUrl}/api/stores'))
-        .timeout(const Duration(seconds: 12));
+    final http.Response response;
+    try {
+      response = await _resolveClient(client)
+          .get(
+            Uri.parse('${ApiConfig.baseUrl}/api/stores'),
+            headers: ApiConfig.jsonHeaders,
+          )
+          .timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const StoreApiException(
+        'Permintaan daftar toko ke server melebihi batas waktu.',
+      );
+    } on http.ClientException catch (error) {
+      throw StoreApiException(
+        'Tidak dapat terhubung ke server daftar toko: ${error.message}',
+      );
+    }
+
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _readApiError(response);
     }
 
-    final body = _decodeJson(response.body);
-    if (body is! List) {
+    final decoded = _decodeJson(response.body);
+    final rawList = decoded is Map<String, dynamic> && decoded['data'] is List
+        ? decoded['data']
+        : decoded;
+    if (rawList is! List) {
       throw const FormatException(
         'Format daftar toko dari server tidak sesuai.',
       );
     }
-    return body.map((item) {
+    return rawList.map((item) {
       if (item is! Map<String, dynamic>) {
         throw const FormatException('Data toko dari server tidak sesuai.');
       }
@@ -70,24 +90,41 @@ class StoreApi {
     http.Client? client,
   }) async {
     final querySlug = backendSlug(slug);
-    final response = await _resolveClient(client)
-        .get(
-          Uri.parse(
-            '${ApiConfig.baseUrl}/api/stores/${Uri.encodeComponent(querySlug)}',
-          ),
-        )
-        .timeout(const Duration(seconds: 12));
+    final http.Response response;
+    try {
+      response = await _resolveClient(client)
+          .get(
+            Uri.parse(
+              '${ApiConfig.baseUrl}/api/stores/${Uri.encodeComponent(querySlug)}',
+            ),
+            headers: ApiConfig.jsonHeaders,
+          )
+          .timeout(const Duration(seconds: 15));
+    } on TimeoutException {
+      throw const StoreApiException(
+        'Permintaan detail toko ke server melebihi batas waktu.',
+      );
+    } on http.ClientException catch (error) {
+      throw StoreApiException(
+        'Tidak dapat terhubung ke server detail toko: ${error.message}',
+      );
+    }
+
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw _readApiError(response);
     }
 
-    final body = _decodeJson(response.body);
-    if (body is! Map<String, dynamic>) {
+    final decoded = _decodeJson(response.body);
+    final rawStore =
+        decoded is Map<String, dynamic> && decoded['data'] is Map<String, dynamic>
+        ? decoded['data']
+        : decoded;
+    if (rawStore is! Map<String, dynamic>) {
       throw const FormatException(
         'Format detail toko dari server tidak sesuai.',
       );
     }
-    return _parseStore(body);
+    return _parseStore(rawStore);
   }
 
   static StoreData _parseStore(Map<String, dynamic> json) =>
@@ -96,6 +133,7 @@ class StoreApi {
         baseUrl: ApiConfig.baseUrl,
         matchingLocalStore: null,
       );
+
   static Object? _decodeJson(String body) {
     try {
       return jsonDecode(body);
@@ -107,11 +145,11 @@ class StoreApi {
   static StoreApiException _readApiError(http.Response response) {
     try {
       final body = _decodeJson(response.body);
-      if (body is Map<String, dynamic> && body['error'] is String) {
-        return StoreApiException(
-          body['error'] as String,
-          statusCode: response.statusCode,
-        );
+      if (body is Map<String, dynamic>) {
+        final msg = body['error'] ?? body['message'];
+        if (msg is String && msg.trim().isNotEmpty) {
+          return StoreApiException(msg, statusCode: response.statusCode);
+        }
       }
     } on FormatException {
       return StoreApiException(
