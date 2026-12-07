@@ -8,6 +8,7 @@ import 'package:frontend_flutter/features/store_reviews/domain/entities/store_re
 import 'package:frontend_flutter/features/store_reviews/domain/usecases/get_store_reviews.dart';
 import 'package:frontend_flutter/features/store_reviews/data/datasources/store_review_api.dart';
 import 'package:frontend_flutter/core/presentation/widgets/market_ui.dart';
+import 'package:frontend_flutter/core/utils/rupiah_formatter.dart';
 
 class StoreDetailScreen extends StatefulWidget {
   const StoreDetailScreen({
@@ -103,8 +104,10 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
         final page = await getReviews(storeId, limit: 100);
         reviews = page.reviews;
       } else {
-        final rawPage =
-            await StoreReviewApi.fetchStoreReviews(storeId, limit: 100);
+        final rawPage = await StoreReviewApi.fetchStoreReviews(
+          storeId,
+          limit: 100,
+        );
         reviews = rawPage.reviews
             .map(
               (r) => StoreReview(
@@ -564,6 +567,7 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                           children: [
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (_store.rating.isNotEmpty)
                                   const Icon(
@@ -571,27 +575,27 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                                     size: 14,
                                     color: Color(0xFFF59E0B),
                                   ),
-                                const SizedBox(width: 4),
+                                const SizedBox(width: 6),
                                 Text(
                                   _store.rating.isNotEmpty
                                       ? _store.rating
                                       : '—',
                                   style: const TextStyle(
                                     fontFamily: 'Plus Jakarta Sans',
-                                    fontSize: 14,
+                                    fontSize: 18,
                                     fontWeight: FontWeight.w700,
                                     color: Color(0xFF111C2D),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 1),
                             Text(
                               '$_storeReviewCount Ulasan',
                               style: const TextStyle(
                                 fontFamily: 'Plus Jakarta Sans',
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
                                 color: Color(0xFF594045),
                               ),
                             ),
@@ -602,34 +606,58 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                       // Stat 2: Operational Hours
                       Expanded(
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SvgPicture.string(
-                                  '''<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            if (_store.openTime != null &&
+                                _store.closeTime != null) ...[
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SvgPicture.string(
+                                    '''<svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M8.86667 9.8L9.8 8.86667L7.33333 6.4V3.33333H6V6.93333L8.86667 9.8V9.8M6.66667 13.3333C5.74444 13.3333 4.87778 13.1583 4.06667 12.8083C3.25556 12.4583 2.55 11.9833 1.95 11.3833C1.35 10.7833 0.875 10.0778 0.525 9.26667C0.175 8.45555 0 7.58889 0 6.66667C0 5.74444 0.175 4.87778 0.525 4.06667C0.875 3.25556 1.35 2.55 1.95 1.95C2.55 1.35 3.25556 0.875 4.06667 0.525C4.87778 0.175 5.74444 0 6.66667 0C7.58889 0 8.45555 0.175 9.26667 0.525C10.0778 0.875 10.7833 1.35 11.3833 1.95C11.9833 2.55 12.4583 3.25556 12.8083 4.06667C13.1583 4.87778 13.3333 5.74444 13.3333 6.66667C13.3333 7.58889 13.1583 8.45555 12.8083 9.26667C12.4583 10.0778 11.9833 10.7833 11.3833 11.3833C10.7833 11.9833 10.0778 12.4583 9.26667 12.8083C8.45555 13.1583 7.58889 13.3333 6.66667 13.3333V13.3333M6.66667 6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667V6.66667M6.66667 12C8.14444 12 9.40278 11.4806 10.4417 10.4417C11.4806 9.40278 12 8.14444 12 6.66667C12 5.18889 11.4806 3.93056 10.4417 2.89167C9.40278 1.85278 8.14444 1.33333 6.66667 1.33333C5.18889 1.33333 3.93056 1.85278 2.89167 2.89167C1.85278 3.93056 1.33333 5.18889 1.33333 6.66667C1.33333 8.14444 1.85278 9.40278 2.89167 10.4417C3.93056 11.4806 5.18889 12 6.66667 12V12" fill="#556B18"/>
 </svg>''',
-                                  width: 14,
-                                  height: 14,
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    _operatingHours,
-                                    textAlign: TextAlign.center,
-                                    maxLines: 2,
+                                    width: 18,
+                                    height: 18,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    _store.openTime!.replaceAll(':', '.'),
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
                                       fontFamily: 'Plus Jakarta Sans',
-                                      fontSize: 10,
+                                      fontSize: 18,
                                       fontWeight: FontWeight.w700,
                                       color: Color(0xFF111C2D),
                                     ),
                                   ),
+                                ],
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                'Tutup ${_store.closeTime!.replaceAll(':', '.')}',
+                                style: const TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: Color(0xFF594045),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ] else
+                              Text(
+                                _operatingHours,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontFamily: 'Plus Jakarta Sans',
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF111C2D),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -638,22 +666,34 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                       Expanded(
                         child: Column(
                           children: [
-                            Text(
-                              '${_store.productCount}',
-                              style: const TextStyle(
-                                fontFamily: 'Plus Jakarta Sans',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF111C2D),
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.verified_user_outlined,
+                                  size: 14,
+                                  color: Color(0xFFF59E0B),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '${_store.productCount}',
+                                  style: const TextStyle(
+                                    fontFamily: 'Plus Jakarta Sans',
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF111C2D),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 1),
                             const Text(
                               'Produk',
                               style: TextStyle(
                                 fontFamily: 'Plus Jakarta Sans',
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
                                 color: Color(0xFF594045),
                               ),
                             ),
@@ -731,6 +771,7 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         SvgPicture.string(
                           '''<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -740,21 +781,19 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                           height: 15,
                         ),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _store.phone.isEmpty
-                                ? 'Nomor telepon belum tersedia'
-                                : 'Hubungi Penjual',
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontFamily: 'Plus Jakarta Sans',
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 0.24,
-                              color: Colors.white,
-                            ),
+                        Text(
+                          _store.phone.isEmpty
+                              ? 'Nomor telepon belum tersedia'
+                              : 'Hubungi Penjual',
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Plus Jakarta Sans',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.24,
+                            color: Colors.white,
                           ),
                         ),
                       ],
@@ -1145,7 +1184,7 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          'Rp ${item.price}',
+                          formatRupiah(item.price),
                           style: const TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 18,

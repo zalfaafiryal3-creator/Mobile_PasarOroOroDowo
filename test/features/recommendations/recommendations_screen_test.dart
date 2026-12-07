@@ -84,6 +84,7 @@ void main() {
       scrollable: pageScrollable,
     );
     expect(find.text('Produk dari Database'), findsOneWidget);
+    expect(find.text('Rp 12.000'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Produk Pilihan'),

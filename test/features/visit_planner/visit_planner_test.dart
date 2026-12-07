@@ -269,11 +269,11 @@ void main() {
         expect(find.text('Waktu: 1 Jam'), findsOneWidget);
         expect(find.text('Rasa: Pedas'), findsOneWidget);
         expect(
-          find.text('Budget: Rp100.000'),
+          find.text('Budget: Rp 100.000'),
           findsWidgets,
         ); // Pada label slider & ringkasan hasil AI
         expect(
-          find.text('Rp40.000'),
+          find.text('Rp 40.000'),
           findsNothing,
         ); // Total biaya tidak ditampilkan di UI sesuai instruksi
 
@@ -284,11 +284,11 @@ void main() {
 
         // Verifikasi Produk & Harga
         expect(find.text('Bakso Goreng Saus Pedas'), findsOneWidget);
-        expect(find.text('Rp8.000'), findsOneWidget);
+        expect(find.text('Rp 8.000'), findsOneWidget);
         expect(find.text('Bakso Goreng Sambal Pedas Mercon'), findsOneWidget);
-        expect(find.text('Rp14.000'), findsOneWidget);
+        expect(find.text('Rp 14.000'), findsOneWidget);
         expect(find.text('Pangsit Mie Pedas Spesial'), findsOneWidget);
-        expect(find.text('Rp18.000'), findsOneWidget);
+        expect(find.text('Rp 18.000'), findsOneWidget);
 
         // Verifikasi Alasan Rekomendasi
         expect(
@@ -408,10 +408,10 @@ void main() {
         // Verifikasi parameter pengguna tampil di bagian HASIL AI
         expect(find.text('Waktu: 1 Jam'), findsOneWidget);
         expect(find.text('Rasa: Pedas'), findsOneWidget);
-        expect(find.text('Budget: Rp80.000'), findsOneWidget);
+        expect(find.text('Budget: Rp 80.000'), findsOneWidget);
 
         // Verifikasi total biaya tidak ditampilkan
-        expect(find.text('Rp62.000'), findsNothing);
+        expect(find.text('Rp 62.000'), findsNothing);
       },
     );
 
@@ -521,7 +521,7 @@ void main() {
         expect(find.text('Rute 1 Jam, Pedas & Hemat'), findsOneWidget);
         expect(find.text('Waktu: 1 Jam'), findsOneWidget);
         expect(find.text('Rasa: Pedas'), findsOneWidget);
-        expect(find.text('Budget: Rp80.000'), findsOneWidget);
+        expect(find.text('Budget: Rp 80.000'), findsOneWidget);
         expect(find.text('Bakso Goreng Ayam Bangkit'), findsOneWidget);
 
         // 3. Ubah draft input menjadi 30 Menit dan Manis TANPA menekan tombol Buat Rekomendasi
@@ -533,7 +533,7 @@ void main() {
         expect(find.text('Rute 1 Jam, Pedas & Hemat'), findsOneWidget);
         expect(find.text('Waktu: 1 Jam'), findsOneWidget);
         expect(find.text('Rasa: Pedas'), findsOneWidget);
-        expect(find.text('Budget: Rp80.000'), findsOneWidget);
+        expect(find.text('Budget: Rp 80.000'), findsOneWidget);
         expect(find.text('Bakso Goreng Ayam Bangkit'), findsOneWidget);
         expect(find.text('Lumpur Kentang 27'), findsNothing);
 

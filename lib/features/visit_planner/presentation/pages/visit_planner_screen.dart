@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend_flutter/features/visit_planner/domain/entities/visit_plan.dart';
 import 'package:frontend_flutter/features/visit_planner/domain/usecases/get_visit_recommendations.dart';
 import 'package:frontend_flutter/core/presentation/widgets/market_ui.dart';
+import 'package:frontend_flutter/core/utils/rupiah_formatter.dart';
 
 class VisitPlannerScreen extends StatefulWidget {
   const VisitPlannerScreen({required this.getVisitRecommendations, super.key});
@@ -36,9 +37,6 @@ class _VisitPlannerScreenState extends State<VisitPlannerScreen> {
     final stepped = (((clamped - 10000.0) / 5000.0).round() * 5000.0 + 10000.0);
     return stepped.clamp(10000.0, 120000.0);
   }
-
-  String _rupiah(double amount) =>
-      'Rp${amount.round().toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (match) => '${match[1]}.')}';
 
   Future<void> _fetchRecommendations() async {
     if (_isLoading) return; // Cegah request berulang saat masih loading
@@ -255,7 +253,7 @@ class _VisitPlannerScreenState extends State<VisitPlannerScreen> {
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Budget: ${_rupiah(_boundedDraftBudget)}',
+                  'Budget: ${formatRupiah(_boundedDraftBudget)}',
                   style: const TextStyle(
                     color: MarketColors.greenDark,
                     fontSize: 12,
@@ -532,7 +530,7 @@ class _VisitPlannerScreenState extends State<VisitPlannerScreen> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Budget: ${_rupiah((_submittedBudget ?? _submittedPlanResult!.budget).toDouble())}',
+                                    'Budget: ${formatRupiah(_submittedBudget ?? _submittedPlanResult!.budget)}',
                                     style: const TextStyle(
                                       color: MarketColors.greenDark,
                                       fontSize: 10.5,
@@ -697,7 +695,7 @@ class _VisitPlannerScreenState extends State<VisitPlannerScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                _rupiah(product.price.toDouble()),
+                                formatRupiah(product.price),
                                 style: const TextStyle(
                                   color: MarketColors.greenDark,
                                   fontSize: 12,

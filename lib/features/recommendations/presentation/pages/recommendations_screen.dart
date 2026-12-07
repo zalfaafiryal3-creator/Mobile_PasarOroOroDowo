@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:frontend_flutter/core/utils/rupiah_formatter.dart';
 import 'package:frontend_flutter/features/recommendations/domain/entities/recommendation.dart';
 import 'package:frontend_flutter/features/recommendations/domain/usecases/get_featured_products.dart';
 import 'package:frontend_flutter/features/recommendations/domain/usecases/get_recommended_stores.dart';
@@ -106,7 +107,7 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
             product.id.toString(),
             product.storeName,
             product.name,
-            'Rp ${_formatRupiah(product.price)}',
+            formatRupiah(product.price),
             '',
             rating,
             product.photoUrl ?? '',
@@ -538,8 +539,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                     Expanded(
                       child: Text(
                         product.unit.isEmpty
-                            ? product.price
-                            : '${product.price} ${product.unit}',
+                            ? formatRupiah(product.price)
+                            : '${formatRupiah(product.price)} ${product.unit}',
                         style: const TextStyle(
                           color: MarketColors.greenDark,
                           fontSize: 11,
@@ -668,8 +669,8 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
                 const SizedBox(height: 6),
                 Text(
                   product.unit.isEmpty
-                      ? product.price
-                      : '${product.price} ${product.unit}',
+                      ? formatRupiah(product.price)
+                      : '${formatRupiah(product.price)} ${product.unit}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -685,11 +686,6 @@ class _RecommendationsScreenState extends State<RecommendationsScreen> {
       ),
     );
   }
-
-  static String _formatRupiah(int amount) => amount.toString().replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => '.',
-  );
 
   Widget _ratingBadge(String rating) {
     return Container(

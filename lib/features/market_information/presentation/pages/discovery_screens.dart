@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:frontend_flutter/core/utils/rupiah_formatter.dart';
 import 'package:frontend_flutter/core/presentation/widgets/market_ui.dart';
 import 'package:frontend_flutter/features/visit_planner/domain/usecases/get_visit_recommendations.dart';
 import 'package:frontend_flutter/features/visit_planner/presentation/pages/visit_planner_screen.dart'
@@ -2140,7 +2141,7 @@ class _LegacyRecommendationsScreenState
                                 ),
                                 const SizedBox(height: 5),
                                 Text(
-                                  '${product.price} ${product.unit}',
+                                  '${formatRupiah(product.price)} ${product.unit}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -2299,7 +2300,7 @@ class _LegacyRecommendationsScreenState
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  '$price $unit  •  ★ $rating',
+                  '${formatRupiah(price)} $unit  •  ★ $rating',
                   style: const TextStyle(
                     color: MarketColors.pink,
                     fontSize: 9,
