@@ -168,10 +168,10 @@ class MarketReviewApi {
       'date': date,
       'text': text,
       'rating': rating,
-      if (cleanlinessRating != null) 'ratingCleanliness': cleanlinessRating,
-      if (varietyRating != null) 'ratingVariety': varietyRating,
-      if (hospitalityRating != null) 'ratingHospitality': hospitalityRating,
-      if (parkingRating != null) 'ratingParking': parkingRating,
+      'ratingCleanliness': ?cleanlinessRating,
+      'ratingVariety': ?varietyRating,
+      'ratingHospitality': ?hospitalityRating,
+      'ratingParking': ?parkingRating,
       if (photos.isNotEmpty) 'photos': photos,
     };
     final response = await _post(

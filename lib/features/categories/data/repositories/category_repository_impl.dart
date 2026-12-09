@@ -5,10 +5,9 @@ import '../datasources/local/category_local_data_source.dart';
 
 class CategoryRepositoryImpl implements CategoryRepository {
   const CategoryRepositoryImpl({
-    required CategoryRemoteDataSource remoteDataSource,
-    required CategoryLocalDataSource localDataSource,
-  })  : _remoteDataSource = remoteDataSource,
-        _localDataSource = localDataSource;
+    required this._remoteDataSource,
+    required this._localDataSource,
+  });
 
   final CategoryRemoteDataSource _remoteDataSource;
   final CategoryLocalDataSource _localDataSource;

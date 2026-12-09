@@ -1530,7 +1530,7 @@ class _ReviewThumbnailState extends State<_ReviewThumbnail> {
       fit: BoxFit.cover,
       width: double.infinity,
       height: double.infinity,
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (_, _, _) => Container(
         color: const Color(0xFFF8FAFC),
         alignment: Alignment.center,
         child: const Icon(

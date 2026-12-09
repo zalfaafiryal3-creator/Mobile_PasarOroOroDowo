@@ -8,20 +8,15 @@ import '../datasources/store_api_client.dart';
 
 class StoreRepositoryImpl implements StoreRepository {
   const StoreRepositoryImpl({
-    required StoreRemoteDataSource remoteDataSource,
-    required StoreLocalDataSource localDataSource,
-  })  : _remoteDataSource = remoteDataSource,
-        _localDataSource = localDataSource;
+    required this._remoteDataSource,
+    required this._localDataSource,
+  });
 
   final StoreRemoteDataSource _remoteDataSource;
   final StoreLocalDataSource _localDataSource;
 
   static const Map<String, String> _backendToCanonical = {
     'fresgreen-organic': 'fresh-green',
-  };
-
-  static const Map<String, String> _canonicalToBackend = {
-    'fresh-green': 'fresgreen-organic',
   };
 
   static List<Store> _lastKnownStores = [];

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend_flutter/features/market_reviews/domain/entities/market_review.dart';
 import 'package:frontend_flutter/features/market_reviews/presentation/pages/write_market_review_screen.dart';
+import 'package:frontend_flutter/features/market_reviews/domain/usecases/get_market_review_statistics.dart';
 import 'package:frontend_flutter/features/market_reviews/domain/usecases/submit_market_review.dart';
 import 'package:frontend_flutter/features/market_reviews/domain/repositories/market_reviews_repository.dart';
 import 'package:image_picker/image_picker.dart';
@@ -12,7 +13,14 @@ class _MockMarketReviewsRepository implements MarketReviewsRepository {
   String? submittedText;
 
   @override
-  Future<MarketReviewStatistics> fetchStatistics() => throw UnimplementedError();
+  Future<MarketReviewStatistics> fetchStatistics() async =>
+      const MarketReviewStatistics(
+        totalReviews: 0,
+        withPhoto: 0,
+        star5: 0,
+        star4: 0,
+        star1To3: 0,
+      );
 
   @override
   Future<MarketReviewPage> fetchReviews({
@@ -23,17 +31,17 @@ class _MockMarketReviewsRepository implements MarketReviewsRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<dynamic> submitReview({
+  Future<void> submitReview({
     required String name,
     required String date,
     required String text,
     required int rating,
     List<String> photos = const [],
+    Set<String> aspects = const {},
   }) async {
     submitCalls++;
     submittedName = name;
     submittedText = text;
-    return [];
   }
 
   @override
@@ -43,15 +51,20 @@ class _MockMarketReviewsRepository implements MarketReviewsRepository {
 void main() {
   late _MockMarketReviewsRepository repository;
   late SubmitMarketReview submitReview;
+  late GetMarketReviewStatistics getStatistics;
 
   setUp(() {
     repository = _MockMarketReviewsRepository();
     submitReview = SubmitMarketReview(repository);
+    getStatistics = GetMarketReviewStatistics(repository);
   });
 
   Widget createWidget() {
     return MaterialApp(
-      home: WriteMarketReviewScreen(submitReview: submitReview),
+      home: WriteMarketReviewScreen(
+        submitReview: submitReview,
+        getStatistics: getStatistics,
+      ),
     );
   }
 
@@ -90,18 +103,11 @@ void main() {
     await tester.pumpWidget(createWidget());
     await tester.pumpAndSettle();
 
-    // Isi nama dan cerita pengalaman
+    // Isi nama dan cerita pengalaman tanpa memilih aspek penilaian
     final nameInput = find.widgetWithText(TextField, 'Masukkan Nama');
     await tester.enterText(nameInput, 'Budi Santoso');
     final storyInput = find.widgetWithText(TextField, 'Bagikan pengalaman kamu tentang pasar ini...');
     await tester.enterText(storyInput, 'Pasar sangat bersih dan nyaman.');
-    await tester.pumpAndSettle();
-
-    // Deselect semua 4 aspek
-    await tester.tap(find.text('Kebersihan'));
-    await tester.tap(find.text('Keramahan'));
-    await tester.tap(find.text('Parkir Tertata'));
-    await tester.tap(find.text('Kelengkapan\nKomoditas'));
     await tester.pumpAndSettle();
 
     // Klik tombol Kirim Ulasan Pasar
@@ -120,9 +126,10 @@ void main() {
     await tester.pumpWidget(createWidget());
     await tester.pumpAndSettle();
 
-    // Isi nama tapi biarkan cerita hanya spasi
+    // Isi nama dan pilih minimal satu aspek, tapi biarkan cerita hanya spasi
     final nameInput = find.widgetWithText(TextField, 'Masukkan Nama');
     await tester.enterText(nameInput, 'Budi Santoso');
+    await tester.tap(find.text('Kebersihan'));
     final storyInput = find.widgetWithText(TextField, 'Bagikan pengalaman kamu tentang pasar ini...');
     await tester.enterText(storyInput, '     ');
     await tester.pumpAndSettle();
@@ -143,9 +150,10 @@ void main() {
     await tester.pumpWidget(createWidget());
     await tester.pumpAndSettle();
 
-    // Isi nama dan cerita
+    // Isi nama, pilih aspek, dan isi cerita
     final nameInput = find.widgetWithText(TextField, 'Masukkan Nama');
     await tester.enterText(nameInput, 'Siti Rahma');
+    await tester.tap(find.text('Kebersihan'));
     final storyInput = find.widgetWithText(TextField, 'Bagikan pengalaman kamu tentang pasar ini...');
     await tester.enterText(storyInput, 'Pasar sangat bersih, tertata rapi dan pedagangnya ramah.');
     await tester.pumpAndSettle();
